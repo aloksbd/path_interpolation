@@ -1,17 +1,36 @@
-# shrig_test
+## Overview
 
-A new Flutter project.
+Flutter demo for interacting with points on a canvas and visualizing derived geometry:
 
-## Getting Started
+- **Input**: draggable points (candidates + path points)
+- **Derived geometry**: best-fit line, projections, a “reduced” point
+- **Rendering**: smooth path through points, repeated circle centers along the path, and a tail clip region
 
-This project is a starting point for a Flutter application.
+The code is intentionally structured to keep UI painting/gestures separate from geometry math.
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Install deps**:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+```
+
+- **Run**:
+
+```bash
+flutter run
+```
+
+## Project structure (high level)
+
+- **Canvas UI**
+  - `lib/canvas/canvas_page.dart`: hosts the gesture detector and custom painter
+  - `lib/canvas/painters/*`: draws points, lines, circles, and paths
+- **ViewModels**
+  - `lib/viewmodel/canvas_view_model.dart`: thin orchestrator; stable API used by UI
+  - `lib/viewmodel/helpers/points_view_model.dart`: point storage + hit-test + mutation
+  - `lib/viewmodel/helpers/canvas_geometry_view_model.dart`: best-fit/projection/reduction outputs for rendering
+  - `lib/viewmodel/helpers/canvas_path_view_model.dart`: returns path and circles in path for rendering including end clipping
+- **Geometry (pure logic)**
+  - `lib/geometry/*`: stateless services/utilities (best-fit, projection, path generation, etc.)
