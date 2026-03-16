@@ -14,4 +14,22 @@ class CirclePainter {
       canvas.drawCircle(centers[i], radius, paint);
     }
   }
+
+  static void drawFull(Canvas canvas, List<Offset> centers, double r) {
+    final paint = Paint()..color = Colors.black.withAlpha(30);
+
+    for (final c in centers) {
+      canvas.drawCircle(c, r, paint);
+    }
+  }
+
+  static void drawTail(Canvas canvas, Offset center, double r, Path clip) {
+    canvas.save();
+
+    canvas.clipPath(clip);
+
+    canvas.drawCircle(center, r, Paint()..color = Colors.black.withAlpha(30));
+
+    canvas.restore();
+  }
 }

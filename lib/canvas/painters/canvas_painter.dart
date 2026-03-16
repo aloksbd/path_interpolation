@@ -18,7 +18,10 @@ class CanvasPainter extends CustomPainter {
     LinePainter.draw(canvas, size, vm.lines);
     PathPainter.draw(canvas, vm.path);
     PointsPainter.draw(canvas, vm.points);
-    CirclePainter.draw(canvas, vm.circleCenters, vm.path);
+    CirclePainter.drawFull(canvas, vm.fullCircleCenters, 12);
+
+    final tail = vm.tailCircleCenter;
+    CirclePainter.drawTail(canvas, tail, 12, vm.buildTailClip(size));
   }
 
   @override
