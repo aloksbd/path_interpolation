@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shrig_test/models/drawable_line_model.dart';
 import 'package:shrig_test/models/point_model.dart';
 
 import '../geometry/best_fit_service.dart';
@@ -18,7 +19,11 @@ class CanvasViewModel extends ChangeNotifier {
     ..._candidateProjections,
     reducedPointModel,
   ];
-  List<LineModel> get lines => [_bestFitLine];
+
+  List<DrawableLineModel> get lines => [
+    _drawableBestFitLine(canvasSize),
+    ..._projectionLines,
+  ];
 
   bool get isInitialized => _points.isNotEmpty;
 
@@ -88,11 +93,43 @@ class CanvasViewModel extends ChangeNotifier {
     return BestFitService.compute(candidates);
   }
 
-  List<PointModel> get _candidateProjections {
+  List<DrawableLineModel> get _projectionLines {
+    final projections = _candidateProjections;
+
+    final lines = <DrawableLineModel>[];
+
+    for (int i = 0; i < candidatePoints.length; i++) {
+      lines.add(
+        DrawableLineModel(
+          start: candidatePoints[i].position,
+          end: projections[i].position,
+          type: LineType.projection,
+        ),
+      );
+    }
+
+    return lines;
+  }
+
+  DrawableLineModel _drawableBestFitLine(Size size) {
     final line = _bestFitLine;
 
+    final x1 = 0.0;
+    final y1 = line.y(x1);
+
+    final x2 = size.width;
+    final y2 = line.y(x2);
+
+    return DrawableLineModel(
+      start: Offset(x1, y1),
+      end: Offset(x2, y2),
+      type: LineType.bestFit,
+    );
+  }
+
+  List<PointModel> get _candidateProjections {
     return candidatePoints
-        .map((p) => ProjectionService.projectPoint(p.position, line))
+        .map((p) => ProjectionService.projectPoint(p.position, _bestFitLine))
         .toList();
   }
 

@@ -5,7 +5,7 @@ class BestFitService {
   static LineModel compute(List<Offset> pts) {
     final n = pts.length;
     if (n == 0) {
-      return LineModel(slope: 0, intercept: 0, type: LineType.bestFit);
+      return LineModel(slope: 0, intercept: 0);
     }
 
     double sumX = 0;
@@ -30,10 +30,6 @@ class BestFitService {
     final slope = numerator / denominator;
     final intercept = meanY - slope * meanX;
 
-    return LineModel(
-      slope: slope,
-      intercept: intercept,
-      type: LineType.bestFit,
-    );
+    return LineModel(slope: slope, intercept: intercept);
   }
 }

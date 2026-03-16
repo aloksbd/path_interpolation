@@ -1,21 +1,15 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../models/line_model.dart';
+import 'package:shrig_test/models/drawable_line_model.dart';
 
 class LinePainter {
-  static void draw(Canvas canvas, Size size, List<LineModel> lines) {
+  static void draw(Canvas canvas, Size size, List<DrawableLineModel> lines) {
     for (final line in lines) {
       final paint = Paint()
         ..color = _colorForType(line.type)
-        ..strokeWidth = 2;
+        ..strokeWidth = line.type == LineType.bestFit ? 2 : 1;
 
-      final x1 = 0.0;
-      final y1 = line.y(x1);
-
-      final x2 = size.width;
-      final y2 = line.y(x2);
-
-      canvas.drawLine(Offset(x1, y1), Offset(x2, y2), paint);
+      _drawDashedLine(canvas, line.start, line.end, paint);
     }
   }
 
@@ -28,7 +22,7 @@ class LinePainter {
     }
   }
 
-  void drawDashedLine(
+  static void _drawDashedLine(
     Canvas canvas,
     Offset start,
     Offset end,
