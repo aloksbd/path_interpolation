@@ -3,6 +3,7 @@ import 'package:shrig_test/models/drawable_line_model.dart';
 import 'package:shrig_test/models/point_model.dart';
 
 import '../geometry/best_fit_service.dart';
+import '../geometry/path_generator.dart';
 import '../geometry/project_service.dart';
 import '../geometry/reduction_service.dart';
 import '../models/line_model.dart';
@@ -24,6 +25,11 @@ class CanvasViewModel extends ChangeNotifier {
     _drawableBestFitLine(canvasSize),
     ..._projectionLines,
   ];
+
+  Path get path {
+    final pathOffsets = pathPoints.map((p) => p.position).toList();
+    return PathGenerator.generateSmoothPath([_reducedPoint, ...pathOffsets]);
+  }
 
   bool get isInitialized => _points.isNotEmpty;
 
