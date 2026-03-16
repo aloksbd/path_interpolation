@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:shrig_test/models/point_model.dart';
+
+import '../geometry/best_fit_service.dart';
+import '../geometry/project_service.dart';
+import '../geometry/reduction_service.dart';
+import '../models/line_model.dart';
+import 'points_creator.dart';
+
+class CanvasViewModel extends ChangeNotifier {
+  static const double hitRadius = 30;
+
+  List<PointModel> _points = [];
+
+  List<PointModel> get points => [
+    ...candidatePoints,
+    ...pathPoints,
+    ..._candidateProjections,
+    reducedPointModel,
+  ];
+  List<LineModel> get lines => [_bestFitLine];
+
+  bool get isInitialized => _points.isNotEmpty;
+
+  List<PointModel> get candidatePoints => _points
+      .where((p) => p.type == PointType.candidate || p.type == PointType.p2)
+      .toList();
+
+  List<PointModel> get pathPoints =>
+      _points.where((p) => p.type == PointType.path).toList();
+
+  PointModel get reducedPointModel {
+    return PointModel(position: _reducedPoint, type: PointType.reduced);
+  }
+
+  PointModel get p2 => _points.firstWhere((p) => p.type == PointType.p2);
+
+  int? activeIndex;
+
+  Size canvasSize = Size.zero;
+
+  void setCanvasSize(Size size) {
+    if (isInitialized) return;
+    canvasSize = size;
+    _points = PointCreator.createTestPoints(size);
+    notifyListeners();
+  }
+
+  int? _hitTest(Offset pos) {
+    for (int i = 0; i < _points.length; i++) {
+      final p = _points[i];
+
+      if ((p.position - pos).distance < hitRadius) {
+        return i;
+      }
+    }
+    return null;
+  }
+
+  void onPanStart(Offset position) {
+    activeIndex = _hitTest(position);
+  }
+
+  void onPanUpdate(Offset position) {
+    if (activeIndex == null) return;
+
+    final clamped = _clampToCanvas(position);
+
+    points[activeIndex!].position = clamped;
+
+    notifyListeners();
+  }
+
+  void onPanEnd() {
+    activeIndex = null;
+  }
+
+  Offset _clampToCanvas(Offset pos) {
+    final dx = pos.dx.clamp(0.0, canvasSize.width);
+    final dy = pos.dy.clamp(0.0, canvasSize.height);
+
+    return Offset(dx, dy);
+  }
+
+  LineModel get _bestFitLine {
+    final candidates = candidatePoints.map((p) => p.position).toList();
+
+    return BestFitService.compute(candidates);
+  }
+
+  List<PointModel> get _candidateProjections {
+    final line = _bestFitLine;
+
+    return candidatePoints
+        .map((p) => ProjectionService.projectPoint(p.position, line))
+        .toList();
+  }
+
+  Offset get _reducedPoint {
+    final projections = _candidateProjections.map((p) => p.position).toList();
+
+    return ReductionService.selectFarthestProjection(projections, p2.position);
+  }
+}
