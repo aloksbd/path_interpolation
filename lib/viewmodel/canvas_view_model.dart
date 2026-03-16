@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:shrig_test/models/drawable_line_model.dart';
 import 'package:shrig_test/models/point_model.dart';
@@ -143,5 +145,46 @@ class CanvasViewModel extends ChangeNotifier {
     final projections = _candidateProjections.map((p) => p.position).toList();
 
     return ReductionService.selectFarthestProjection(projections, p2.position);
+  }
+
+  List<Offset> get circleCenters {
+    const double circleRadius = 12;
+
+    final metrics = path.computeMetrics().toList();
+
+    if (metrics.isEmpty) return [];
+
+    final metric = metrics.first; // single path
+    final totalLength = metric.length;
+
+    final centers = <Offset>[];
+
+    double distance = circleRadius; // first center offset from start
+
+    while (distance < totalLength) {
+      final tangent = metric.getTangentForOffset(distance);
+      if (tangent != null) {
+        centers.add(tangent.position);
+      }
+      distance += circleRadius * 2; // move to next center
+    }
+
+    return centers;
+  }
+
+  Tangent? get endTangent {
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return null;
+
+    final metric = metrics.first;
+
+    return metric.getTangentForOffset(metric.length);
+  }
+
+  double get pathLength {
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return 0;
+
+    return metrics.first.length;
   }
 }

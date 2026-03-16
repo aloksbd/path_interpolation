@@ -5,7 +5,7 @@ class PointsPainter {
   static void draw(Canvas canvas, List<PointModel> points) {
     for (final p in points) {
       final paint = Paint()
-        ..color = _colorForType(p.type)
+        ..color = _colorForType(p.type).withAlpha(150)
         ..style = PaintingStyle.fill;
 
       final radius = p.type == PointType.projection ? 6.0 : 12.0;
@@ -22,7 +22,7 @@ class PointsPainter {
       case PointType.path:
         return Colors.blue;
       case PointType.reduced:
-        return Colors.lightBlueAccent;
+        return Colors.teal;
       case PointType.projection:
         return Colors.purple;
     }
