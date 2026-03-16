@@ -18,15 +18,7 @@ class CanvasPainter extends CustomPainter {
     LinePainter.draw(canvas, size, vm.lines);
     PathPainter.draw(canvas, vm.path);
     PointsPainter.draw(canvas, vm.points);
-    CirclePainter.drawCircleShiftedAlongPath(
-      canvas,
-      vm.path,
-      vm.pathLength,
-      12,
-      vm.circleCenters.last,
-    );
     CirclePainter.draw(canvas, vm.circleCenters, vm.path);
-    // _drawCircles(canvas, size);
   }
 
   @override
