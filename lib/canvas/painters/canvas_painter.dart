@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shrig_test/canvas/painters/circle_painter.dart';
-import '../../geometry/end_clip_builder.dart';
 import '../../viewmodel/canvas_view_model.dart';
 import 'line_painter.dart';
 import 'path_painter.dart';
