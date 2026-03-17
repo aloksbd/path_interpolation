@@ -3,21 +3,14 @@ import 'dart:ui';
 import 'package:shrig_test/geometry/path_generator.dart';
 
 class CanvasPathGeometry {
-  final List<Offset> pathPoints;
-  final Offset reducedPoint;
-  final double circleRadius;
-
-  const CanvasPathGeometry({
-    required this.pathPoints,
-    required this.reducedPoint,
-    required this.circleRadius,
-  });
-
-  Path get path {
+  static Path computePath({
+    required Offset reducedPoint,
+    required List<Offset> pathPoints,
+  }) {
     return PathGenerator.generateSmoothPath([reducedPoint, ...pathPoints]);
   }
 
-  Tangent? get endTangent {
+  static Tangent? computeEndTangent(Path path) {
     final metrics = path.computeMetrics().toList();
     if (metrics.isEmpty) return null;
 
@@ -25,50 +18,10 @@ class CanvasPathGeometry {
     return metric.getTangentForOffset(metric.length);
   }
 
-  double get pathLength {
-    final metrics = path.computeMetrics().toList();
-    if (metrics.isEmpty) return 0;
-    return metrics.first.length;
-  }
-
-  List<double> get circleDistances {
-    final metric = path.computeMetrics().first;
-    final length = metric.length;
-
-    final distances = <double>[];
-    double d = circleRadius;
-
-    while (d <= length) {
-      distances.add(d);
-      d += circleRadius * 2;
-    }
-
-    // tail center beyond path
-    distances.add(d);
-    return distances;
-  }
-
-  List<Offset> get circleCenters {
-    final metric = path.computeMetrics().first;
-    final length = metric.length;
-
-    final centers = <Offset>[];
-
-    for (final d in circleDistances) {
-      if (d <= length) {
-        final t = metric.getTangentForOffset(d)!;
-        centers.add(t.position);
-      } else {
-        final end = metric.getTangentForOffset(length)!;
-        final overflow = d - length;
-        centers.add(end.position + _normalized(end.vector) * overflow);
-      }
-    }
-
-    return centers;
-  }
-
-  List<double> get fullCircleDistances {
+  static List<double> _fullCircleDistances({
+    required Path path,
+    required double circleRadius,
+  }) {
     final metric = path.computeMetrics().first;
     final length = metric.length;
 
@@ -84,49 +37,49 @@ class CanvasPathGeometry {
     return distances;
   }
 
-  double get tailCircleDistance {
-    final full = fullCircleDistances;
+  static double _tailCircleDistance({
+    required Path path,
+    required double circleRadius,
+  }) {
+    final full = _fullCircleDistances(path: path, circleRadius: circleRadius);
     if (full.isEmpty) return circleRadius;
     return full.last + circleRadius * 2;
   }
 
-  List<Offset> get fullCircleCenters {
+  static List<Offset> computeFullCircleCenters({
+    required Path path,
+    required double circleRadius,
+  }) {
     final metric = path.computeMetrics().first;
-    return fullCircleDistances.map((d) {
+    return _fullCircleDistances(path: path, circleRadius: circleRadius).map((d) {
       final t = metric.getTangentForOffset(d)!;
       return t.position;
     }).toList();
   }
 
-  Offset get tailCircleCenter {
+  static Offset computeTailCircleCenter({
+    required Path path,
+    required double circleRadius,
+  }) {
     final metric = path.computeMetrics().first;
     final length = metric.length;
 
     final end = metric.getTangentForOffset(length)!;
     final dir = end.vector / end.vector.distance;
 
-    final overflow = tailCircleDistance - length;
+    final overflow =
+        _tailCircleDistance(path: path, circleRadius: circleRadius) - length;
     return end.position + dir * overflow;
   }
 
-  List<Offset> get fullCircles {
-    final metric = path.computeMetrics().first;
-    final length = metric.length;
-
-    return circleCenters.where((c) {
-      final d = _distanceAlongPath(c);
-      return d + circleRadius <= length;
-    }).toList();
-  }
-
-  Path buildTailClip() {
-    final tangent = endTangent!;
+  static Path buildTailClip(Path path) {
+    final tangent = computeEndTangent(path);
+    if (tangent == null) return Path();
 
     final p = tangent.position;
     final dir = tangent.vector;
 
     final normal = Offset(-dir.dy, dir.dx);
-
     final far = 2000.0;
 
     final p1 = p + normal * far;
@@ -141,22 +94,6 @@ class CanvasPathGeometry {
       ..lineTo(p3.dx, p3.dy)
       ..lineTo(p4.dx, p4.dy)
       ..close();
-  }
-
-  double _distanceAlongPath(Offset point) {
-    final metric = path.computeMetrics().first;
-
-    for (double d = 0; d <= metric.length; d += 1) {
-      final pos = metric.getTangentForOffset(d)!.position;
-      if ((pos - point).distance < 1) return d;
-    }
-
-    return metric.length;
-  }
-
-  static Offset _normalized(Offset v) {
-    final l = v.distance;
-    return l == 0 ? v : v / l;
   }
 }
 
